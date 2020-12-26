@@ -6,8 +6,8 @@
 # 1. Introduction
 The intermediate-server project covers the design, implementation, and testing of the new Intermediate server Epic. Moreover, it covers the telemetry communication protocol and translation services for the front-end GUI.
 
-# 2. What this Epic covers
-The purpose of the intermediate server Epic covers the following points:
+# 2. What this Repository Covers
+The purpose of the intermediate server Repository covers the following points:
 
 - Re-design the SUFST telemetry communication protocol for easier use for the less experienced members of the team. However, the robustness and integrity of the protocol must be kept.
 - Design, implement and test a new intermediate server based in Python which is responsible for the receiving, translation and sending of the raw telemetry protocol to a JSON protocol for use with the GUI clients.
