@@ -151,8 +151,38 @@ APPDU
 * `injection_duty_cycle` - The engine injecting duty cycle.
 
 ## 2.6 Application Suspension PDU (ASPDU)
-## 2.6 Application Misc PDU (AMPDU)
+```
+ASPDU
+{
+    header         header;
+    signed short   ride_height_fl_cm;
+    signed short   ride_height_fr_cm;
+    signed short   ride_height_flw_cm;
+    signed short   ride_height_rear_cm;
+}
+```
+* `header` - The header as detailed in section 2.1.
+* `ride_height_fl_cm` - The front-left ride height sensor in cm.
+* `ride_height_fr_cm` - The front-right ride height sensor in cm.
+* `ride_height_flw_cm` - The front-left-wheel ride height sensor in cm.
+* `ride_height_rear_cm` - The rear ride height sensor in cm.
 
+## 2.6 Application Misc PDU (AMPDU)
+```
+ASPDU
+{
+    header         header;
+    signed int     lap_timer_s;
+    signed short   accel_fl_x_mg; 
+    signed short   accel_fl_y_mg; 
+    signed short   accel_fl_z_mg; 
+}
+```
+* `header` - The header as detailed in section 2.1.
+* `lap_timer_s` - The lap timer interrupt trigger time in seconds.
+* `accel_fl_x_mg` - The front-left accelerometer x-axis reading in mg.
+* `accel_fl_y_mg` - The front-left accelerometer y-axis reading in mg.
+* `accel_fl_z_mg` - The front-left accelerometer z-axis reading in mg.
 
 # Footnotes
 [1] https://en.wikipedia.org/wiki/Protocol_data_unit
