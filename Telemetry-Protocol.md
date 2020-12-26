@@ -38,6 +38,12 @@ typedef struct <frame_name>_s
     <field_type> <field_name>;
 } <frame_name>_t;
 ```
+The `JSON` corresponding to this would look like:
+``` Python
+{
+    field_name: field_type
+}
+```
 
 Note on <field_type>:
 * char = 1 byte.
