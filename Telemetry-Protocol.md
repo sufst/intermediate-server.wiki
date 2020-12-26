@@ -61,12 +61,15 @@ header
     unsigned char   start_byte;
     unsigned char   frame_type;
     unsigned int    seq_num;
+    unsigned int    epoch;
     unsigned short  length;
 }
 ```
 * `start_byte` - A start byte is a deterministic byte which is used for validating that this is the start of a new frame. For our use, the `start_byte` is always `0x01`.
 * `frame_type` - A `type` byte is required in any protocol with multiple frames to allow for the identification of which frame this message relates to. Taking the Frames detailed above in section 2 in numerical order, this gives the types of the frames to be: `ACPDU = 0x01`, `AAPDU = 0x02`, `ADPDU = 0x03`, `APPDU = 0x04`, `ASPDU = 0x05`, and `AMPDU = 0x06`.
 * `seq_num` - A sequence number field is a unique number to each message usually in increasing numerical order. The sequence number is utilised by a server to determine if any messages have been lost during transport. Then, if a message has been detected as lost, by a jump in sequence numbers during message reception, the server can request a repeat of a sequence number if the client keeps a buffer of sent messages for resending.
+* `epoch` - An epoch, timestamp, field, is crucial in data-acquisition protocols because it allows the data aggregator (here the server) to determine the time the data fields were captured at. Taking the epoch at the server upon reception is not accurate because of the delays in the network transport. Thus, it should be provided by the data-acquisition system itself. While we are grouping all capture times as a single epoch which will inherently be more inaccurate than timestamping each sensor capture time, the added size overhead of adding a timestamp per sensor is not worth it here for the ~10s of milliseconds inaccuracy.
+* `length` - The length in bytes of the corresponding PDU.
 
 ## 2.2 Application Core PDU (ACPDU)
 The ACPCU contains the data fields which are crucial to the operation of the car. Therefore, the ACPDU frame is the most important frame in regard to its data fields and must be prioritised over any other frame in the event of network congestion. 
