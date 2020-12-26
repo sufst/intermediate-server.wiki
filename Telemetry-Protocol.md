@@ -39,7 +39,7 @@ typedef struct <frame_name>_s
 } <frame_name>_t;
 ```
 
-Note:
+Note on <field_type>:
 * char = 1 byte.
 * short = 2 bytes.
 * int = 4 bytes.
@@ -47,6 +47,7 @@ Note:
 
 ## 2.1 Frame Header
 Each of the Frames contains a header that details information about the frame. The use of a header allows for the decoding of the frame on the receiving end and also identify crucial information about the frame itself and network conditions. The header is always the first field in a PDU.
+
 ```
 header
 {
@@ -56,12 +57,35 @@ header
     unsigned short  length;
 }
 ```
-Each of the fields is explained as follows:
 * `start_byte` - A start byte is a deterministic byte which is used for validating that this is the start of a new frame. For our use, the `start_byte` is always `0x01`.
 * `frame_type` - A `type` byte is required in any protocol with multiple frames to allow for the identification of which frame this message relates to. Taking the Frames detailed above in section 2 in numerical order, this gives the types of the frames to be: `ACPDU = 0x01`, `AAPDU = 0x02`, `ADPDU = 0x03`, `APPDU = 0x04`, `ASPDU = 0x05`, and `AMPDU = 0x06`.
 * `seq_num` - A sequence number field is a unique number to each message usually in increasing numerical order. The sequence number is utilised by a server to determine if any messages have been lost during transport. Then, if a message has been detected as lost, by a jump in sequence numbers during message reception, the server can request a repeat of a sequence number if the client keeps a buffer of sent messages for resending.
 
 ## 2.2 Application Core PDU (ACPDU)
+The ACPCU contains the data fields which are crucial to the operation of the car. Therefore, the ACPDU frame is the most important frame in regard to its data fields and must be prioritised over any other frame in the event of network congestion. 
+```
+ACPDU
+{
+    header         header;
+    unsigned short rpm;
+    signed short   water_temp_c;
+    unsigned short tps_perc;
+    unsigned short battery_mv;
+    unsigned short external_5v_mv;
+    unsigned short fuel_flow;
+    signed short   lambda;
+    signed short   speed_kph;
+}
+```
+* `header` - The header as detailed in section 2.1.
+* `rpm` - The engine RPM.
+* `water_temp_c` - The water temperate in degree C.
+* `tps_perc` - The Throttle-position sensor in percentage.
+* `battery_mv` - The Battery voltage in mV.
+* `external_5v_mv` - The external 5V supply in mV.
+* `fuel_flow` - The engine fuel flow rate.
+* `lambda` - The lambda sensor reading.
+* `speed_kph` - The cars speed in KPH.
 
 ## 2.3 Application Aero PDU (AAPDU)
 ## 2.4 Application Diagnostic PDU (ADPDU)
