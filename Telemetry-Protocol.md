@@ -24,3 +24,6 @@ There are several protocol frames, known formally as Protocol Data Units (PDUs) 
 * Application Suspension PDU (ASPDU) - Responsible for suspension related IO.
 * Application Misc PDU (AMPDU) - Responsible for miscellaneous IO.
 ## 2.1 
+
+# Footnotes
+[1] https://en.wikipedia.org/wiki/Protocol_data_unit
