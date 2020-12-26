@@ -50,6 +50,7 @@ Note on <field_type>:
 * short = 2 bytes.
 * int = 4 bytes.
 * float = 4 bytes.
+* enum = 1 byte.
 
 ## 2.1 Frame Header
 Each of the Frames contains a header that details information about the frame. The use of a header allows for the decoding of the frame on the receiving end and also identify crucial information about the frame itself and network conditions. The header is always the first field in a PDU.
@@ -94,7 +95,39 @@ ACPDU
 * `speed_kph` - The cars speed in KPH.
 
 ## 2.3 Application Aero PDU (AAPDU)
+```
+AAPDU
+{
+    header         header;
+    unsigned short evo_scanner1;
+    unsigned short evo_scanner2;
+    unsigned short evo_scanner3;
+    unsigned short evo_scanner4;
+    unsigned short evo_scanner5;
+    unsigned short evo_scanner6;
+    unsigned short evo_scanner7;
+}
+```
+* `header` - The header as detailed in section 2.1.
+* `eco_scanner#` - The output of the Evo scanner channel #.
+
 ## 2.4 Application Diagnostic PDU (ADPDU)
+```
+ADPDU
+{
+    header         header;
+    enum           ECU_status;
+    enum           engine_status;
+    enum           battery_status;
+    enum           car_logging_status;
+}
+```
+* `header` - The header as detailed in section 2.1.
+* `ECU_status` - An enum to detail the current state of the ECU: `DISCONNECTED`: 1 - The ECU is not connected or is not outputting CAN data `CONNECTED`: 2 - The ECU is connected and outputting CAN data.
+* `engine_status` - An enum to detail the current state of the engine: `OFF`: 1 - The engine is not currently running (RPM is 0) `IDLE`: 2 - The engine is idle (RPM in the idle range) `ACTIVE`: 3 - The engine is active (RPM is above the idle range)
+* `battery_status` An enum to detail the current state of the battery: `DISCONNECTED`: 1 - The battery is disconnected (Voltage is 0) `LOW`: 2 - The battery is connected but voltage is low (Voltage is less than a threshold 7V) `HEALTHY`: 3 - The battery is connected and voltage is normal (Voltage is more than a threshold 7V)
+* `car_logging_status` - An enum to show the state of the car logging system: `OFF`: 1 - The car logging system is not logging `RUNNING`: 2 - The car logging system is actively logging data.
+
 ## 2.5 Application Power-Train PDU (APPDU)
 ## 2.6 Application Suspension PDU (ASPDU)
 ## 2.6 Application Misc PDU (AMPDU)
