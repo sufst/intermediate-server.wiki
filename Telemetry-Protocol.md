@@ -61,7 +61,7 @@ Each of the Frames contains a header that details information about the frame. T
 header
 {
     unsigned char   start_byte;
-    unsigned char   frame_type;
+    enum            frame_type;
     unsigned int    seq_num;
     unsigned int    epoch;
     unsigned short  length;
