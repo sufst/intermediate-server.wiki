@@ -129,6 +129,24 @@ ADPDU
 * `car_logging_status` - An enum to show the state of the car logging system: `OFF`: 1 - The car logging system is not logging `RUNNING`: 2 - The car logging system is actively logging data.
 
 ## 2.5 Application Power-Train PDU (APPDU)
+``` 
+APPDU
+{
+    header         header;
+    unsigned short injection_time;
+    unsigned short injection_duty_cycle;
+    unsigned short lambda_pid_adjust;
+    unsigned short lambda_pid_target;
+    unsigned short advance;
+}
+```
+* `header` - The header as detailed in section 2.1.
+* `injection_time` - The engine injecting timing.
+* `injection_duty_cycle` - The engine injecting duty cycle.
+* `lambda_pid_adjust` - The lambda PID adjustment value.
+* `lambda_pid_target` - The lambda PID target value.
+* `injection_duty_cycle` - The engine injecting duty cycle.
+
 ## 2.6 Application Suspension PDU (ASPDU)
 ## 2.6 Application Misc PDU (AMPDU)
 
