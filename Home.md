@@ -19,7 +19,14 @@ The purpose of the intermediate server Repository covers the following points:
 - A simplified telemetry communication protocol.
 - A black-box intermediate server which translates the telemetry communication protocol from an Xbee and sockets source to a JSON format destination socket.
 
-# 4. Who is Responsible
+# 4. Known Bugs
+
+- For anyone trying to clone the repo and run the server code, there is a bug in the digi-xbee libraby that will cause `mode.py` to not compile with Python3.9.x (and maybe earlier versions)
+- As of December 29th 2020 this has been fixed and merged in the official repo's master branch [here](https://github.com/digidotcom/xbee-python) but not yet added released. 
+- It is suggested to not install digi-xbee with pip and rather manually install the lib files from the master branch 
+
+
+# 5. Who is Responsible
 
 - Epic Lead: @Nathanrs97
 - Overseers: @lebedys @maxobrien 
