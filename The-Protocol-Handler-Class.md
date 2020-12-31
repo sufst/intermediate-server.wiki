@@ -16,4 +16,9 @@ The high-level design of the Protocol handler is split into three distinct secti
 * `Send PDU`: When the application wants to write a PDU to the peer a `factory` is associated with, it uses the `write_pdu` API (such as `write_aipdu` to write an AIPDU frame). The application simply specifies the `factory` and the PDUs data fields for the wanted `write_pdi` API function and the `Protocol` handles the encoding and transport to the peer. Whilst it is not shown in the diagram above, the encoding type (`raw` or `JSON`) is determined automatically here for the `factory` because the format is identified during the initial handshake of `AIPDUs` with the peer (Peers do not change their PDU format during operation).
 * `Connection Lost`: If a `factory` identifies that it has lost connection to its peer (either through a socket error raised or other means), it invokes the `on_lost` API to notify the `Protocol` that is has lost connection. The `Protocol` then, in turn, will notify the application through the applications `on_lost` callback.
 
+If it is not yet obvious why the three layers (Application callbacks, Protocol, and Factory) exist, it is because they supply useful abstraction of the underlying operations which do to concern the given layer. If these layers sound familiar to the `OSI` model ([OSI Wikipedia](https://en.wikipedia.org/wiki/OSI_model)) to you, then that is because you are correct. These layers can be seen to represent the following OSI layers: 
+* Layer 7 (application) is seen as the application callbacks.
+* Layer 6 (presentation) can be seen as the `Protocol` class.
+* layer 5 (session) can be seen as the `factory`.
+* Layers 5 and below can be seen as the underlying data-link implemented within the factories.
 # 5. How to Use it.
