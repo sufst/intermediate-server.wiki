@@ -19,6 +19,12 @@ The high-level design of the Protocol handler is split into three distinct secti
 If it is not yet obvious why the three layers (Application callbacks, Protocol, and Factory) exist, it is because they supply useful abstraction of the underlying operations which do to concern the given layer. If these layers sound familiar to the `OSI` model ([OSI Wikipedia](https://en.wikipedia.org/wiki/OSI_model)) to you, then that is because you are correct. These layers can be seen to represent the following OSI layers: 
 * Layer 7 (application) is seen as the application callbacks.
 * Layer 6 (presentation) can be seen as the `Protocol` class.
-* layer 5 (session) can be seen as the `factory`.
+* Layer 5 (session) can be seen as the `factory`.
 * Layers 5 and below can be seen as the underlying data-link implemented within the factories.
+
+At this stage, you may be wondering "Why are they called factories?". Using the term _factory_ is not a coincidence and is quite complex to explain, but let us see how far we get because it involves understanding how Python works at a fundamental level (how it computationally carries out its programs). If you are not familiar with how operating systems or asynchronous IO operate, then this section may be hard to grasp, but bear with it. 
+
+For people who are experienced in these fields and want the TLDR, the term factory is from the Python 3 `asyncio` module, more specifically the [transport factory](https://docs.python.org/3/library/asyncio-protocol.html). The `asyncio` transport factories are implemented as the underlying socket transports for the `Protocol` class because they are asynchronous through `asyncio` and thus no multi-threading is required for multiple clients, removing the overhead of the Python Global-Interpreter-Lock (`GIL`). To keep in line with the `asyncio` single-threaded asynchronous behaviour, the other data-link layers, such as the `XBee`, is implemented in a similar `asyncio` API fashion to the `asyncio` `transport` API to keep them some-what interchangeable for the `Protocol` class to create the required asynchronous factory with little difference in the flow. 
+
+
 # 5. How to Use it.
