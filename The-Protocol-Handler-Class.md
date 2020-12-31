@@ -6,5 +6,7 @@ The intended flow of this wiki page is as follows: Background will cover the int
 The `Protocol` class originated from the early development of the intermediate server and the car and GUI emulators. Before the development of the class, there was a significant number of copied-pasted code between the three applications for handling the protocol on the different data-link layers (XBee, Sockets with raw frames, and Sockets with JSON frames). Therefore, the `Protocol` class aimed to incorporate the data-link layers into a single API which could be used with all three applications. 
 
 # 3. High-level Diagrams.
+[[images/Protocol.svg]]
+
 # 4. How it Works.
 # 5. How to Use it.
