@@ -41,5 +41,8 @@ Back to the original question that started all this intense OS and multitasking 
 * `write`: Write data to the factory's peer.
 * `connection_lost`: The factory has lost connection to its peer.
 
+Below shows the coroutine execution activity on the `Protocol` thread's event loop of a single socket client (based on the high-level flow shown previously). Whilst it is very similar to the `XBee` coroutine (from the factory level onwards), the `digi-xbee` library used for the low-level XBee data handling causes some extra steps required within the `XBee` factory. The `Protocol` threads `asyncio` event loop can be seen on the right-side and how the event loops execution is taken up by the API.
+<p align="center">
+[[images/asyncio_loop_client.svg]]
 
 # 5. How to Use it.
