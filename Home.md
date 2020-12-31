@@ -2,6 +2,10 @@
 <strong><a href="https://github.com/sufst/intermediate-server/wiki">Home</a></strong>
 |
 <strong><a href="https://github.com/sufst/intermediate-server/wiki/Telemetry-Protocol">Protocol</a></strong>
+|
+<strong><a href="https://github.com/sufst/intermediate-server/wiki/The-Protocol-Handler-Class">The Protocol Class</a></strong>
+|
+<strong><a href="https://github.com/sufst/intermediate-server/wiki/How-the-Intermediate-Server-Operates">Server Operation</a></strong>
 
 # 1. Introduction
 The intermediate-server project covers the design, implementation, and testing of the new Intermediate server Epic. Moreover, it covers the telemetry communication protocol and translation services for the front-end GUI.
