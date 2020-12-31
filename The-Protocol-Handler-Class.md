@@ -5,8 +5,10 @@ The intended flow of this wiki page is as follows: Background will cover the int
 # 2. Background.
 The `Protocol` class originated from the early development of the intermediate server and the car and GUI emulators. Before the development of the class, there was a significant number of copied-pasted code between the three applications for handling the protocol on the different data-link layers (XBee, Sockets with raw frames, and Sockets with JSON frames). Therefore, the `Protocol` class aimed to incorporate the data-link layers into a single API which could be used with all three applications. 
 
-# 4. How it Works.
-The high-level design of the Protocol handler is split into three distinct sections: The application callbacks, the protocol handler, and the protocol factories. Each of these will be explained further after we first look at the high-level UML of the system. Below shows the high-level flow of the system and its main asynchronously callbacks: On connection made to the peer, On data received (PDU) from the peer, Send a PDU to the peer, and On connection lost to the peer. 
+# 3. How it Works.
+The high-level design of the Protocol handler is split into three distinct sections: The application callbacks, the protocol handler, and the protocol factories. Each of these will be explained further after we first look at the high-level UML of the system. 
+## 3.1. High-level Flow
+Below shows the high-level flow of the system and its main asynchronously callbacks: On connection made to the peer, On data received (PDU) from the peer, Send a PDU to the peer, and On connection lost to the peer. 
 <p align="center">
 [[images/Protocol.svg]]
 
@@ -17,12 +19,14 @@ NOTE: The above diagram for aiding with an initial understanding. The exact flow
 * `Send PDU`: When the application wants to write a PDU to the peer a `factory` is associated with, it uses the `write_pdu` API (such as `write_aipdu` to write an AIPDU frame). The application simply specifies the `factory` and the PDUs data fields for the wanted `write_pdi` API function and the `Protocol` handles the encoding and transport to the peer. Whilst it is not shown in the diagram above, the encoding type (`raw` or `JSON`) is determined automatically here for the `factory` because the format is identified during the initial handshake of `AIPDUs` with the peer (Peers do not change their PDU format during operation).
 * `Connection Lost`: If a `factory` identifies that it has lost connection to its peer (either through a socket error raised or other means), it invokes the `on_lost` API to notify the `Protocol` that is has lost connection. The `Protocol` then, in turn, will notify the application through the applications `on_lost` callback.
 
+## 3.2 Abstration
 If it is not yet obvious why the three layers (Application callbacks, Protocol, and Factory) exist, it is because they supply useful abstraction of the underlying operations which do to concern the given layer. If these layers sound familiar to the `OSI` model ([OSI Wikipedia](https://en.wikipedia.org/wiki/OSI_model)) to you, then that is because you are correct. These layers can be seen to represent the following OSI layers: 
 * Layer 7 (application) is seen as the application callbacks.
 * Layer 6 (presentation) can be seen as the `Protocol` class.
 * Layer 5 (session) can be seen as the `factory`.
 * Layers 5 and below can be seen as the underlying data-link implemented within the factories.
 
+## 3.3 Asynchronous Operation
 At this stage, you may be wondering "Why are they called factories?". Using the term _factory_ is not a coincidence and is quite complex to explain, but let us see how far we get because it involves understanding how Python works at a fundamental level (how it computationally carries out its programs). If you are not familiar with how operating systems or asynchronous IO operate, then this section may be hard to grasp, but bear with it. 
 
 For people who are experienced in these fields and want the TLDR, the term factory is from the Python 3 `asyncio` module, more specifically the [transport factory](https://docs.python.org/3/library/asyncio-protocol.html). The `asyncio` transport factories are implemented as the underlying socket transports for the `Protocol` class because they are asynchronous through `asyncio` and thus no multi-threading is required for multiple clients, removing the overhead of the Python Global-Interpreter-Lock (`GIL`). To keep in line with the `asyncio` single-threaded asynchronous behaviour, the other data-link layers, such as the `XBee`, is implemented in a similar `asyncio` API fashion to the `asyncio` `transport` API to keep them some-what interchangeable for the `Protocol` class to create the required asynchronous factory with little difference in the flow. 
@@ -41,8 +45,10 @@ Back to the original question that started all this intense OS and multitasking 
 * `write`: Write data to the factory's peer.
 * `connection_lost`: The factory has lost connection to its peer.
 
+## 3.4 The Asynchronous Operation of the Client Factory
 Below shows the coroutine execution activity on the `Protocol` thread's event loop of a single socket client (based on the high-level flow shown previously). Whilst it is very similar to the `XBee` coroutine (from the factory level onwards), the `digi-xbee` library used for the low-level XBee data handling causes some extra steps required within the `XBee` factory. The `Protocol` threads `asyncio` event loop can be seen on the right-side and how the event loops execution is taken up by the API.
 <p align="center">
 [[images/asyncio_loop_client.svg]]
 
-# 5. How to Use it.
+## 3.5 The Asynchronous Operation of the XBee Factory
+# 4. How to Use it.
