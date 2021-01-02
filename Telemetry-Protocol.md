@@ -73,6 +73,8 @@ header
 * `epoch` - An epoch, timestamp, field, is crucial in data-acquisition protocols because it allows the data aggregator (here the server) to determine the time the data fields were captured at. Taking the epoch at the server upon reception is not accurate because of the delays in the network transport. Thus, it should be provided by the data-acquisition system itself. While we are grouping all capture times as a single epoch which will inherently be more inaccurate than timestamping each sensor capture time, the added size overhead of adding a timestamp per sensor is not worth it here for the ~10s of milliseconds inaccuracy.
 * `length` - The length in bytes of the corresponding PDU.
 
+NOTE: The JSON formatted header does not contain a `start_byte` or `length` field because the PDUs are surrounding by brackets (they are dictionaries) `{...}`.
+
 ## 2.2 Application Initial PDU (AIPDU)
 The AIPDU is sent once upon the initial connection to the intermediate server to detail what type of client is connecting. The use of an initial detailing frame is required for the intermediate server to know whether it should expect data from the client (in the case of the Car or Car Emulator) or route received data to the client (in the case of the GUI applications).
 ```
