@@ -53,3 +53,36 @@ The High-Level Client Coroutine Activity figure below shows the coroutine execut
 The XBee factory is a simple API wrapper around the Digi-xbee library so the standardized `asyncio` Factory API is used to communicate with the Digi-xbee library. The main thing to note here is that the digi-xbee library asynchronous receive callback is used to handle any received data from the attached XBee. The problem with the asynchronous callback is that the digi-xbee library invokes it from another thread. Therefore, you cannot simply invoke the `data_receive` API from the callback as the underlying `asyncio` event loop the `Protocol` class is using is not running on that thread. Thus, the digi-xbee receive callback invokes an `async` function (coroutine) in the XBee factory `on_xbee_receive_async` through the threadsafe run coroutine function `asyncio.run_coroutine_threadsafe`. Now, the execution is back on the `Protocol`'s thread and the `asyncio` event loop is being used to handle the XBee received data in the same way as a `socket` factory would.
 
 # 4. How to Use it.
+The `Protocol` class has a simple API that is split into three sections: Initialisation, writing PDUs and receiving PDUs through callbacks. 
+
+The class `__init__` has the following arguments:
+* `callbacks`: `ProtocolCallbacks` - These are the callbacks for any received PDUs or connection changes, stored in an instance of the `ProtocolCallbacks` class. The `ProtocolCallbacks` has the following callback functions that must be overwritten by the using application: `on_connection`, `on_lost`, `on_aipdu`, `on_acpdu`, `on_aapdu`, `on_adpdu`, `on_appdu`, `on_aspdu`, `on_ampdu`. 
+* `protocol_type`: `int` - This is the underlying connection type that the `Protocol` instance will use. The options are: `SOCKET`, `XBEE`, and `SERVER`.
+* `event_loop`: `asyncio.AbstractEventLoop` - This is the `asyncio` event loop the `Protocol` instance should run on.
+* `ip`: `str` - The IP to connect to if protocol type is `SOCKET`, or the IP to host on if the protocol type is `SERVER`.
+* `port`: `int` - The port to connect to if protocol type is `SOCKET`, or the port to host on if the protocol type is `SERVER`.
+* `com`: `str` - The com port to connect to if the protocol type is `XBee` or `SERVER`.
+* `baud`: `int` - The baud rate for the com port to connect to if the protocol type is `XBee` or `SERVER`.
+* `mac`: `str` - The MAC address of the peer XBee device to send data to if the protocol type is `XBee` or `SERVER`.
+* `pdu_format`: `int` - The format of the PDUs (`raw` or `JSON`) if it is known in advance.
+* `verbose`: `str` - The verbose level for the `Protocol` logger instance.
+
+Once a `Protocol` instance has been made, it can be run by invoked the instances `run()` function. The `run()` function starts the internal `async` `_run` function on the given event loop. During operation, the callbacks are invoked depending on the `protocol_type` and the given scenarios:
+* `on_connection` - `SERVER`: A new connection has been established with a socket client OR the XBee has been attached to. `SOCKET`: The connection to the server has been established. `XBee`: The XBee has been attached to.
+* `on_lost` - `SERVER`: The connection to the socket client has been lost OR the connection to the attached Xbee has been lost. `SOCKET`: The connection to the server has been lost. `XBee`: The connection to the attached Xbee has been lost.
+* `on_aipdu` - An AIPDU frame has been received.
+* `on_acpdu` - An ACPDU frame has been received.
+* `on_aapdu` - An AAPDU frame has been received.
+* `on_adpdu` - An ADPDU frame has been received.
+* `on_appdu` - An APPDU frame has been received.
+* `on_aspdu` - An ASPDU frame has been received.
+* `on_ampdu` - An AMPDU frame has been received.
+
+The `Protocol` class provides several write functions for writing PDU frames over a `factory`:
+* `write_aipdu` - Write an AIPDU frame.
+* `write_acpdu` - Write an ACPDU frame.
+* `write_aapdu` - Write an AAPDU frame.
+* `write_adpdu` - Write an ADPDU frame.
+* `write_appdu` - Write an APPDU frame.
+* `write_aspdu` - Write an ASPDU frame.
+* `write_ampdu` - Write an AMPDU frame.
