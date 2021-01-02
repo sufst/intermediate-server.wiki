@@ -45,10 +45,11 @@ Back to the original question that started all this intense OS and multitasking 
 * `write`: Write data to the factory's peer.
 * `connection_lost`: The factory has lost connection to its peer.
 
-## 3.4 The Asynchronous Operation of the Client Factory
-Below shows the coroutine execution activity on the `Protocol` thread's event loop of a single socket client (based on the high-level flow shown previously). Whilst it is very similar to the `XBee` coroutine (from the factory level onwards), the `digi-xbee` library used for the low-level XBee data handling causes some extra steps required within the `XBee` factory. The `Protocol` threads `asyncio` event loop can be seen on the right-side and how the event loops execution is taken up by the API.
+## 3.4 The Asynchronous Operation of the Factories
+The High-Level Client Coroutine Activity figure below shows the coroutine execution activity on the `Protocol` thread's event loop of a single socket client (Using the same generalisation of function calls based on the high-level flow shown previously). Whilst the `XBee` factory is similar (from the factory level onwards), the `Digi-xbee` library used for the low-level XBee data handling causes some extra steps required (These are described after the figure). The `Protocol` threads `asyncio` event loop can be seen on the right-side and how the event loops execution is taken up by the API.
 <p align="center">
 [[images/asyncio_loop_client.svg]]
 
-## 3.5 The Asynchronous Operation of the XBee Factory
+The XBee factory is a simple API wrapper around the Digi-xbee library so the standardized `asyncio` Factory API is used to communicate with the Digi-xbee library. The main thing to note here is that the digi-xbee library asynchronous receive callback is used to handle any received data from the attached XBee. The problem with the asynchronous callback is that the digi-xbee library invokes it from another thread. Therefore, you cannot simply invoke the `data_receive` API from the callback as the underlying `asyncio` event loop the `Protocol` class is using is not running on that thread. Thus, the digi-xbee receive callback invokes an `async` function (coroutine) in the XBee factory `on_xbee_receive_async` through the threadsafe run coroutine function `asyncio.run_coroutine_threadsafe`. Now, the execution is back on the `Protocol`'s thread and the `asyncio` event loop is being used to handle the XBee received data in the same way as a `socket` factory would.
+
 # 4. How to Use it.
