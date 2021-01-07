@@ -42,7 +42,7 @@ typedef struct <frame_name>_s
 The `JSON` corresponding to this would look like:
 ``` Python
 {
-    field_name: field_type
+    <field_enum>: field_type
 }
 ```
 
