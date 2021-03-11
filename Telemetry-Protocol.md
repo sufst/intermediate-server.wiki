@@ -1,9 +1,4 @@
-<p align="center">
-<strong><a href="https://github.com/sufst/intermediate-server/wiki">Home</a></strong>
-|
-<strong><a href="https://github.com/sufst/intermediate-server/wiki/Telemetry-Protocol">Protocol</a></strong>
-
-# 1. Overview
+# 1. Introduction
 This Telemetry Protocol page covers the latest implemented communication protocol between the car and the intermediate server and the front-end GUI.
 
 The protocol is designed to be simple and robust. To achieve this, there are several constraints to the protocol.
