@@ -1,3 +1,5 @@
+# 1 NOTE: THIS PAGE IS OUT OF DATE
+
 # 1. Introduction
 This wiki page aims to cover the design, implementation, and the using of the `Protocol` handler class located in `protocol.py`. To try and make the material on this page accessible for people of varying degree of experience in protocols and networking, this page will only include the bare-minimal to understand how the class works. For people who are wanting more details on how the libraries and technologies used work, links will be provided to their corresponding documentation for further reading.
 
