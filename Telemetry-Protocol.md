@@ -8,17 +8,14 @@ This Telemetry Protocol page covers the latest implemented communication protoco
 
 The protocol is designed to be simple and robust. To achieve this, there are several constraints to the protocol.
 * No external library is required to implement the protocol.
-* The protocol is deterministic. The features, such as the sensors contained within the protocol, are determined at compile-time and not run-time.
 * The protocol is split into _frames_ which are responsible for a set of defined features.
 * The maximum size of a protocol frame is 128 bytes to match the maximum size of an XBee frame.
-* The protocol contains _sequence numbers_ to determine if frames are dropped during transport.
 
-Because each frame is limited to a maximum of 128 bytes, there can only be a set number of data fields per frame. Assuming each data field is 4 bytes long, then a theoretical maximum of 128/4 = 32 data fields can be contained with a single frame. However, because there are overheads in each frame to contain the header fields, this number is realistically around 28 data fields per frame.
+# 2. The PDU Protocol
+The PDU protocol is a low-level protocol designed for bandwidth efficiency rather than ease-of-use. It is used over XBee between the car and the intermediate server because of the low bandwidth supplied by XBee. It is worth noting that multiple PDUs can be sent in a single stream rather than requiring one PDU per data stream (one transaction).
 
-# 2. The Frames
-There are several protocol frames, known formally as Protocol Data Units (PDUs) [1] which correspond to each of the different groups of input-outputs:
-* Application Initial PDU (AIPDU) - Responsible for detailing to the intermediate server the client's details.
-* Application Core PDU (ACPDU) - Responsible for core sensors which are required for the car to run at all.
+There are several protocol frames, known formally as Protocol Data Units (PDUs) [1], which correspond to groups of sensor data:
+* Application Core PDU (ACPDU) - Responsible for core sensors that are required for the car to run at all.
 * Application Aero PDU (AAPDU) - Responsible for the aero related IO.
 * Application Diagnostic PDU (ADPDU) - Responsible for diagnostic IO or systems statuses.
 * Application Power-Train PDU (APPDU) - Responsible for power train related IO.
@@ -39,12 +36,6 @@ typedef struct <frame_name>_s
     <field_type> <field_name>;
 } <frame_name>_t;
 ```
-The `JSON` corresponding to this would look like:
-``` Python
-{
-    <field_enum>: field_type
-}
-```
 
 Note on <field_type>:
 * char = 1 byte.
@@ -52,59 +43,36 @@ Note on <field_type>:
 * int = 4 bytes.
 * float = 4 bytes.
 * enum = 1 byte.
-* string = n bytes.
 
 ## 2.1 Frame Header
-Each of the Frames contains a header that details information about the frame. The use of a header allows for the decoding of the frame on the receiving end and also identify crucial information about the frame itself and network conditions. The header is always the first field in a PDU.
+Each of the Frames contains a header that details information about the frame. The use of a header allows for the decoding of the frame on the receiving end and also identify crucial information about the frame itself. The header is always the first field in a PDU.
 
 ```
 header
 {
     unsigned char   start_byte;
     enum            frame_type;
-    unsigned int    seq_num;
     unsigned int    epoch;
-    unsigned short  length;
 }
 ```
-* `start_byte` - A start byte is a deterministic byte which is used for validating that this is the start of a new frame. For our use, the `start_byte` is always `0x01`.
-* `frame_type` - A `type` byte is required in any protocol with multiple frames to allow for the identification of which frame this message relates to. Taking the Frames detailed above in section 2 in numerical order, this gives the types of the frames to be: `AIPDU`: 1, `ACPDU`: 2, `AAPDU`: 3, `ADPDU`: 4, `APPDU`: 5, `ASPDU`: 6, and `AMPDU`: 7.
-* `seq_num` - A sequence number field is a unique number to each message usually in increasing numerical order. The sequence number is utilised by a server to determine if any messages have been lost during transport. Then, if a message has been detected as lost, by a jump in sequence numbers during message reception, the server can request a repeat of a sequence number if the client keeps a buffer of sent messages for resending.
+* `start_byte` - A start byte is a deterministic byte that is used for validating that this is the start of a new frame. For our use, the `start_byte` is always `0x01`.
+* `frame_type` - A `type` byte is required in any protocol with multiple frames to allow for the identification of which frame this message relates to. Taking the Frames detailed above in section 2 in numerical order, this gives the types of the frames to be: `ACPDU`: 0, `AAPDU`: `1, `ADPDU`: 2, `APPDU`: 3, `ASPDU`: 4, and `AMPDU`: 5.
 * `epoch` - An epoch, timestamp, field, is crucial in data-acquisition protocols because it allows the data aggregator (here the server) to determine the time the data fields were captured at. Taking the epoch at the server upon reception is not accurate because of the delays in the network transport. Thus, it should be provided by the data-acquisition system itself. While we are grouping all capture times as a single epoch which will inherently be more inaccurate than timestamping each sensor capture time, the added size overhead of adding a timestamp per sensor is not worth it here for the ~10s of milliseconds inaccuracy.
-* `length` - The length in bytes of the corresponding PDU.
 
-NOTE: The JSON formatted header does not contain a `start_byte` or `length` field because the PDUs are surrounding by brackets (they are dictionaries) `{...}`.
-
-## 2.2 Application Initial PDU (AIPDU)
-The AIPDU is sent once upon the initial connection to the intermediate server to detail what type of client is connecting. The use of an initial detailing frame is required for the intermediate server to know whether it should expect data from the client (in the case of the Car or Car Emulator) or route received data to the client (in the case of the GUI applications).
-```
-AIPDU
-{
-    header              header;
-    enum                client_type;
-    unsigned int        sw_ver;
-    string              client_name;
-}
-```
-* `header` - The header as detailed in section 2.1.
-* `client_type` - An enum of the type the client is: `CAR`: 1 - The client is the car's telemetry system, `CAR_EMULATOR`: 2 - The client is a car emulator, `GUI`: 3 - The client is a GUI application.
-* `sw_ver` - A numerical value indicating the build of software the client is running for their respected client type.
-* `client_name` - A string name to represent the unique name of the client for logging and identification (The length of the string is determined by its current byte location and the length of the frame)
-
-## 2.3 Application Core PDU (ACPDU)
+## 2.2 Application Core PDU (ACPDU)
 The ACPCU contains the data fields which are crucial to the operation of the car. Therefore, the ACPDU frame is the most important frame in regard to its data fields and must be prioritised over any other frame in the event of network congestion. 
 ```
 ACPDU
 {
-    header         header;
-    unsigned short rpm;
-    signed short   water_temp_c;
-    unsigned short tps_perc;
-    unsigned short battery_mv;
-    unsigned short external_5v_mv;
-    unsigned short fuel_flow;
-    signed short   lambda;
-    signed short   speed_kph;
+    header  header;
+    short   rpm;
+    short   water_temp_c;
+    short   tps_perc;
+    short   battery_mv;
+    short   external_5v_mv;
+    short   fuel_flow;
+    short   lambda;
+    short   speed_kph;
 }
 ```
 * `header` - The header as detailed in section 2.1.
@@ -121,14 +89,14 @@ ACPDU
 ```
 AAPDU
 {
-    header         header;
-    unsigned short evo_scanner1;
-    unsigned short evo_scanner2;
-    unsigned short evo_scanner3;
-    unsigned short evo_scanner4;
-    unsigned short evo_scanner5;
-    unsigned short evo_scanner6;
-    unsigned short evo_scanner7;
+    header  header;
+    short   evo_scanner1;
+    short   evo_scanner2;
+    short   evo_scanner3;
+    short   evo_scanner4;
+    short   evo_scanner5;
+    short   evo_scanner6;
+    short   evo_scanner7;
 }
 ```
 * `header` - The header as detailed in section 2.1.
@@ -138,11 +106,11 @@ AAPDU
 ```
 ADPDU
 {
-    header         header;
-    enum           ECU_status;
-    enum           engine_status;
-    enum           battery_status;
-    enum           car_logging_status;
+    header  header;
+    enum    ECU_status;
+    enum    engine_status;
+    enum    battery_status;
+    enum    car_logging_status;
 }
 ```
 * `header` - The header as detailed in section 2.1.
@@ -155,12 +123,12 @@ ADPDU
 ``` 
 APPDU
 {
-    header         header;
-    unsigned short injection_time;
-    unsigned short injection_duty_cycle;
-    unsigned short lambda_pid_adjust;
-    unsigned short lambda_pid_target;
-    unsigned short advance;
+    header  header;
+    short   injection_time;
+    short   injection_duty_cycle;
+    short   lambda_pid_adjust;
+    short   lambda_pid_target;
+    short   advance;
 }
 ```
 * `header` - The header as detailed in section 2.1.
@@ -174,11 +142,11 @@ APPDU
 ```
 ASPDU
 {
-    header         header;
-    signed short   ride_height_fl_cm;
-    signed short   ride_height_fr_cm;
-    signed short   ride_height_flw_cm;
-    signed short   ride_height_rear_cm;
+    header  header;
+    short   ride_height_fl_cm;
+    short   ride_height_fr_cm;
+    short   ride_height_flw_cm;
+    short   ride_height_rear_cm;
 }
 ```
 * `header` - The header as detailed in section 2.1.
@@ -191,11 +159,11 @@ ASPDU
 ```
 ASPDU
 {
-    header         header;
-    signed int     lap_timer_s;
-    signed short   accel_fl_x_mg; 
-    signed short   accel_fl_y_mg; 
-    signed short   accel_fl_z_mg; 
+    header  header;
+    int     lap_timer_s;
+    short   accel_fl_x_mg; 
+    short   accel_fl_y_mg; 
+    short   accel_fl_z_mg; 
 }
 ```
 * `header` - The header as detailed in section 2.1.
