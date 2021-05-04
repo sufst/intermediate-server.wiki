@@ -52,7 +52,7 @@ If you already have the VM installed go to step 14.
     3. `sudo add-apt-repository ppa:deadsnakes/ppa` (enter)
     4. `sudo apt update`
     5. `sudo apt install python3.7` -> Y
-    6. `sudo apt install python-pip`
+    6. `sudo apt install python3-pip`
     7. `sudo apt-get install python3-venv` -> Y
 16. Set up a Virtual Environment for the Back-end.
     1. [Inside `/intermediate-server` folder] -> `python3 -m venv inter-server-venv`
