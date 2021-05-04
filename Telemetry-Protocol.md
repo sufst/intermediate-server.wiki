@@ -1,3 +1,5 @@
+# SOMEWHAT OUTDATED
+
 # 1. Introduction
 This Telemetry Protocol page covers the latest implemented communication protocol between the car and the intermediate server and the front-end GUI.
 
