@@ -85,7 +85,7 @@ ExecStart=/home/sufst/intermediate-server/inter-server-venv/bin/python3 /home/su
 WantedBy=multi-user.target
 ```
 
-20. Start the back-end service.
+20. Start the intermediate-server service.
     1. `sudo systemctl daemon-reload`.
     2. `sudo systemctl start intermediate-server.service`.
     3. `sudo systemctl status intermediate-server.service`
