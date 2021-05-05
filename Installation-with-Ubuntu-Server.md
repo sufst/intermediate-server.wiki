@@ -38,8 +38,9 @@ If you already have the VM installed go to step 14.
 11. Wait for VM to start [Should be a screen that starts with `Ubuntu 18.04.5 LTS sufst tty1`].
 12. If you know the VM IP Address skip this step, if not, follow below.
     1. Log in -> sufst (enter) sufst (enter)
-    2. `ifconfig` -> The VM IP will be under an `inet` section on one of the adapters [should be e.g. 192.168.1.232].
-    3. The adapter will be named e.g. `enp0s3` [should be of a similar form but will be different on each VM].
+    2. You should see the VM IP address in the top of the VM screen after you login. 
+    3. If you can't see the IP, run `sudo apt install net-tools` and run `ifconfig` -> The VM IP will be under an `inet` section on one of the adapters [should be e.g. 192.168.1.232].
+    4. The adapter will be named e.g. `enp0s3` [should be of a similar form but will be different on each VM].
 13. SSH into the VM.
     1. Open a terminal [IF ON WINDOWS -> I recommend using Windows Terminal which is available on the Windows Store]
     2. `ssh sufst@<IP>` e.g. `ssh sufst@192.168.1.232`.
@@ -90,3 +91,4 @@ WantedBy=multi-user.target
     2. `sudo systemctl start intermediate-server.service`.
     3. `sudo systemctl status intermediate-server.service`
     4. There should be no errors in the status of the intermediate-server service.
+21. You can now exit the Python venv using `deactivate`
