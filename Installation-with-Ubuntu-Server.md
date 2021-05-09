@@ -88,7 +88,8 @@ WantedBy=multi-user.target
 
 20. Start the intermediate-server service.
     1. `sudo systemctl daemon-reload`.
-    2. `sudo systemctl start intermediate-server.service`.
-    3. `sudo systemctl status intermediate-server.service`
-    4. There should be no errors in the status of the intermediate-server service.
+    2  `sudo systemctl enable intermediate-server.service`
+    3. `sudo systemctl start intermediate-server.service`.
+    4. `sudo systemctl status intermediate-server.service`
+    5. There should be no errors in the status of the intermediate-server service.
 21. You can now exit the Python venv using `deactivate`
