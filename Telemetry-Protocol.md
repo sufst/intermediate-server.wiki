@@ -1,5 +1,3 @@
-# SOMEWHAT OUTDATED
-
 # 1. Introduction
 This Telemetry Protocol page covers the latest implemented communication protocol between the car and the intermediate server and the front-end GUI.
 
@@ -7,6 +5,11 @@ The protocol is designed to be simple and robust. To achieve this, there are sev
 * No external library is required to implement the protocol.
 * The protocol is split into _frames_ which are responsible for a set of defined features.
 * The maximum size of a protocol frame is 128 bytes to match the maximum size of an XBee frame.
+
+## 1.1 Protocol Structure 
+The high-level protocol structure of the intermediate server is described in `schema.json`. For embedded telemetry, you don't need to worry about anything about this server / service. Once all sensors on the car are specified, this service needs updating to support the new sensor package. 
+
+_From this point onwards, the old protocol is described, based on an old sensor set for Stag 6. Once sensors are locked for Stag 8, this will be updated with the new protocol details._
 
 # 2. The PDU Protocol
 The PDU protocol is a low-level protocol designed for bandwidth efficiency rather than ease-of-use. It is used over XBee between the car and the intermediate server because of the low bandwidth supplied by XBee. It is worth noting that multiple PDUs can be sent in a single stream rather than requiring one PDU per data stream (one transaction).
